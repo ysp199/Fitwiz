@@ -18,11 +18,11 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponseDto> getUserProfile(@PathVariable Long userID){
-        return ResponseEntity.ok(userService.getUserProfile(userID));
+    public ResponseEntity<UserResponseDto> getUserProfile(@PathVariable Long userId){
+        return ResponseEntity.ok(userService.getUserProfile(userId));
     }
 
-    @GetMapping("/register")
+    @PostMapping("/register")
     public ResponseEntity<UserResponseDto > register( @Valid @RequestBody RegisterRequestDto registerRequestDto){
         return ResponseEntity.ok(userService.register(registerRequestDto));
     }

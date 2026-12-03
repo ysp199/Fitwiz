@@ -2,13 +2,13 @@ package com.fitwiz.userservice.service;
 
 import com.fitwiz.userservice.dto.RegisterRequestDto;
 import com.fitwiz.userservice.dto.UserResponseDto;
+import com.fitwiz.userservice.exception.EmailAlreadyExistsException;
+import com.fitwiz.userservice.exception.UserNotFoundException;
 import com.fitwiz.userservice.mapper.UserResponseDtoMapper;
 import com.fitwiz.userservice.model.User;
 import com.fitwiz.userservice.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 public class UserService {
@@ -23,10 +23,16 @@ public class UserService {
     }
 
     public UserResponseDto getUserProfile(Long userId){
-
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+        return userResponseDtoMapper.toUserResponseDto(user);
     }
 
     public UserResponseDto register(@Valid RegisterRequestDto registerRequestDto) {
+        if (userRepository.existsByEmail(registerRequestDto.getEmail())){
+            throw new EmailAlreadyExistsException(registerRequestDto.getEmail());
+        }
+
         User user = new User();
         user.setEmail(registerRequestDto.getEmail());
         user.setFirstName(registerRequestDto.getFirstName());

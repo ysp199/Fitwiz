@@ -16,5 +16,5 @@ public class ActivityResponseDto {
     private LocalDateTime startTime;
     private Map<String, Object> additionalMetrics;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAT;
+    private LocalDateTime updatedAt;
 }

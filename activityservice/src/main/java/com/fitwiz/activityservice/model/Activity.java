@@ -34,5 +34,5 @@ public class Activity {
     private LocalDateTime createdAt;
 
     @LastModifiedDate
-    private LocalDateTime updatedAT;
+    private LocalDateTime updatedAt;
 }

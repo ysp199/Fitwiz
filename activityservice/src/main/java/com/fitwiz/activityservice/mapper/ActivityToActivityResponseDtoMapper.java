@@ -17,7 +17,7 @@ public class ActivityToActivityResponseDtoMapper {
         responseDto.setStartTime(activity.getStartTime());
         responseDto.setAdditionalMetrics(activity.getAdditionalMetrics());
         responseDto.setCreatedAt(activity.getCreatedAt());
-        responseDto.setUpdatedAT(activity.getUpdatedAT());
+        responseDto.setUpdatedAt(activity.getUpdatedAt());
         return responseDto;
     }
 }

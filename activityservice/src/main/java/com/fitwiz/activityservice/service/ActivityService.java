@@ -7,23 +7,35 @@ import com.fitwiz.activityservice.exception.UserNotFoundException;
 import com.fitwiz.activityservice.mapper.ActivityToActivityResponseDtoMapper;
 import com.fitwiz.activityservice.model.Activity;
 import com.fitwiz.activityservice.repository.ActivityRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Slf4j
 public class ActivityService {
 
     private final ActivityRepository activityRepository;
     private final ActivityToActivityResponseDtoMapper activityMapper;
     private final UserValidationService userValidationService;
+    private final RabbitTemplate rabbitTemplate;
+
+    @Value("${activity.rabbitmq.exchange}")
+    private String exchange;
+
+    @Value("${activity.rabbitmq.routing-key}")
+    private String routingKey;
 
     public ActivityService(ActivityRepository activityRepository,
                            ActivityToActivityResponseDtoMapper activityMapper,
-                           UserValidationService userValidationService) {
+                           UserValidationService userValidationService, RabbitTemplate rabbitTemplate) {
         this.activityRepository = activityRepository;
         this.activityMapper = activityMapper;
         this.userValidationService = userValidationService;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     public ActivityResponseDto trackActivity(ActivityRequestDto activityRequestDto){
@@ -42,6 +54,13 @@ public class ActivityService {
                 .build();
 
         Activity savedActivity = activityRepository.save(activity);
+        //Publish to rabbitmq for AI Processing
+        try{
+            rabbitTemplate.convertAndSend(exchange, routingKey, savedActivity);
+        } catch (Exception e) {
+            log.error("Failed to publish activity to rabbitMQ : ", e);
+        }
+
         return activityMapper.toActivityResponseDto(savedActivity);
     }
 

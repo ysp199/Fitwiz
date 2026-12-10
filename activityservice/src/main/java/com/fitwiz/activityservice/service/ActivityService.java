@@ -54,7 +54,7 @@ public class ActivityService {
                 .build();
 
         Activity savedActivity = activityRepository.save(activity);
-        //Publish to rabbitmq for AI Processing
+        //Publish to RabbitMQ for AI Processing
         try{
             rabbitTemplate.convertAndSend(exchange, routingKey, savedActivity);
         } catch (Exception e) {

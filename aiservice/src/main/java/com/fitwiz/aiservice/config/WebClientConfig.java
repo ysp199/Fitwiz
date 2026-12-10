@@ -14,6 +14,11 @@ public class WebClientConfig {
         return WebClient.builder();
     }
 
+    @Bean("geminiWebClient")
+    public WebClient geminiWebClient() {
+        return WebClient.builder().build();
+    }
+
     @Bean("userServiceWebClient")
     public WebClient userServiceWebClient(WebClient.Builder webClientBuilder) {
         return webClientBuilder.clone().baseUrl("http://USER-SERVICE").build();

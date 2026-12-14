@@ -2,6 +2,8 @@ package com.fitwiz.userservice.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -15,6 +17,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String keycloakId;
+
     @Column(unique = true, nullable = false)
     private String email;
 
@@ -22,7 +27,10 @@ public class User {
     private String firstName;
     private String lastName;
 
-    @Column(nullable = false)
+    // Legacy nullable column only; Keycloak is responsible for credentials.
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @Column(nullable = true)
     private String password;
 
     @Enumerated(EnumType.STRING)

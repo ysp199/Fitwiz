@@ -20,7 +20,11 @@ public class ActivityController {
     }
 
     @PostMapping
-    public ResponseEntity<ActivityResponseDto> trackActivity(@RequestBody ActivityRequestDto activityRequestDto){
+    public ResponseEntity<ActivityResponseDto> trackActivity(
+            @RequestHeader("X-User-ID") Long userId,
+            @RequestBody ActivityRequestDto activityRequestDto){
+        // The Gateway supplies this from the authenticated user's local profile.
+        activityRequestDto.setUserId(userId);
         return ResponseEntity.ok(activityService.trackActivity(activityRequestDto));
     }
 

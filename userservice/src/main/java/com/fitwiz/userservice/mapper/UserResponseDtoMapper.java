@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 public class UserResponseDtoMapper {
     public UserResponseDto toUserResponseDto(User user){
         return new UserResponseDto(user.getId(),
+                                   user.getKeycloakId(),
                                    user.getEmail(),
                                     user.getFirstName(),
                                     user.getLastName(),

@@ -1,13 +1,15 @@
 package com.fitwiz.userservice.repository;
 
 import com.fitwiz.userservice.model.User;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    boolean existsByEmail(@NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email);
+    Optional<User> findByKeycloakId(String keycloakId);
+
+    Optional<User> findByEmailIgnoreCase(String email);
 }

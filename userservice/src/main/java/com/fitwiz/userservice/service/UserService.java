@@ -7,15 +7,18 @@ import com.fitwiz.userservice.exception.UserNotFoundException;
 import com.fitwiz.userservice.mapper.UserResponseDtoMapper;
 import com.fitwiz.userservice.model.User;
 import com.fitwiz.userservice.repository.UserRepository;
-import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class UserService {
 
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    private UserResponseDtoMapper userResponseDtoMapper;
+    private final UserResponseDtoMapper userResponseDtoMapper;
 
     public UserService(UserResponseDtoMapper userResponseDtoMapper, UserRepository userRepository) {
         this.userResponseDtoMapper = userResponseDtoMapper;
@@ -28,16 +31,25 @@ public class UserService {
         return userResponseDtoMapper.toUserResponseDto(user);
     }
 
-    public UserResponseDto register(@Valid RegisterRequestDto registerRequestDto) {
-        if (userRepository.existsByEmail(registerRequestDto.getEmail())){
-            throw new EmailAlreadyExistsException(registerRequestDto.getEmail());
-        }
+    /** Creates or refreshes the local profile linked to an authenticated Keycloak identity. */
+    @Transactional
+    public UserResponseDto register(RegisterRequestDto registerRequestDto) {
+        String keycloakId = registerRequestDto.getKeycloakId();
+        String email = registerRequestDto.getEmail().trim().toLowerCase(Locale.ROOT);
 
-        User user = new User();
-        user.setEmail(registerRequestDto.getEmail());
-        user.setFirstName(registerRequestDto.getFirstName());
+        User user = userRepository.findByKeycloakId(keycloakId).orElseGet(User::new);
+        userRepository.findByEmailIgnoreCase(email)
+                .filter(emailOwner -> !Objects.equals(emailOwner.getKeycloakId(), keycloakId))
+                .ifPresent(emailOwner -> {
+                    throw new EmailAlreadyExistsException(email);
+                });
+
+        user.setKeycloakId(keycloakId);
+        user.setEmail(email);
+        user.setFirstName(registerRequestDto.getFirstName().trim());
         user.setLastName(registerRequestDto.getLastName());
-        user.setPassword(registerRequestDto.getPassword());
+        // Keycloak owns authentication; clear any legacy local password for this account.
+        user.setPassword(null);
 
         User savedUser = userRepository.save(user);
         return userResponseDtoMapper.toUserResponseDto(savedUser);

@@ -1,6 +1,12 @@
 spring:
   application:
     name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8181/realms/fitwiz-oauth2
+          jwk-set-uri: http://localhost:8181/realms/fitwiz-oauth2/protocol/openid-connect/certs
   cloud:
     gateway:
       server:

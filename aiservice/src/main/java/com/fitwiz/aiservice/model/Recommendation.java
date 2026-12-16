@@ -19,7 +19,7 @@ import java.util.List;
 public class Recommendation {
 
     @Id
-    private Long id;
+    private String id;
     private String activityId;
     private Long userId;
     private String activityType;

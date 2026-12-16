@@ -2,7 +2,6 @@ package com.fitwiz.aiservice.service;
 
 import com.fitwiz.aiservice.model.Activity;
 import com.fitwiz.aiservice.model.Recommendation;
-import jdk.dynalink.support.SimpleRelinkableCallSite;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -40,8 +39,9 @@ public class ActivityAIService {
                     .path("text");
 
             String jsonContent = textNode.asString()
-                    .replaceAll("```json\\n", "")
-                    .replaceAll("\\n", "")
+                    .trim()
+                    .replaceFirst("(?is)^```(?:json)?\\s*", "")
+                    .replaceFirst("\\s*```\\s*$", "")
                     .trim();
 
 //            log.info("PARSED RESPONSE FROM AI: {} ", jsonContent);

@@ -37,12 +37,27 @@ public class UserService {
         String keycloakId = registerRequestDto.getKeycloakId();
         String email = registerRequestDto.getEmail().trim().toLowerCase(Locale.ROOT);
 
-        User user = userRepository.findByKeycloakId(keycloakId).orElseGet(User::new);
-        userRepository.findByEmailIgnoreCase(email)
-                .filter(emailOwner -> !Objects.equals(emailOwner.getKeycloakId(), keycloakId))
-                .ifPresent(emailOwner -> {
+        User user = userRepository.findByKeycloakId(keycloakId).orElse(null);
+        User emailOwner = userRepository.findByEmailIgnoreCase(email).orElse(null);
+
+        if (emailOwner != null && emailOwner != user) {
+            if (emailOwner.getKeycloakId() != null) {
+                // An email already linked to another Keycloak identity must not be claimed.
+                if (!Objects.equals(emailOwner.getKeycloakId(), keycloakId)) {
                     throw new EmailAlreadyExistsException(email);
-                });
+                }
+            } else if (user == null) {
+                // Claim a legacy local account that has no Keycloak identity yet.
+                user = emailOwner;
+            } else {
+                // Avoid creating two local profiles with the same email.
+                throw new EmailAlreadyExistsException(email);
+            }
+        }
+
+        if (user == null) {
+            user = new User();
+        }
 
         user.setKeycloakId(keycloakId);
         user.setEmail(email);

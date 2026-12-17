@@ -31,6 +31,12 @@ public class UserService {
         return userResponseDtoMapper.toUserResponseDto(user);
     }
 
+    public UserResponseDto getUserProfileByKeycloakId(String keycloakId) {
+        User user = userRepository.findByKeycloakId(keycloakId)
+                .orElseThrow(() -> new UserNotFoundException(keycloakId));
+        return userResponseDtoMapper.toUserResponseDto(user);
+    }
+
     /** Creates or refreshes the local profile linked to an authenticated Keycloak identity. */
     @Transactional
     public UserResponseDto register(RegisterRequestDto registerRequestDto) {
@@ -63,9 +69,6 @@ public class UserService {
         user.setEmail(email);
         user.setFirstName(registerRequestDto.getFirstName().trim());
         user.setLastName(registerRequestDto.getLastName());
-        // Keycloak owns authentication; clear any legacy local password for this account.
-        user.setPassword(null);
-
         User savedUser = userRepository.save(user);
         return userResponseDtoMapper.toUserResponseDto(savedUser);
     }

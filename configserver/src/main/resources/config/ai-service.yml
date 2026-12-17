@@ -1,18 +1,30 @@
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8181/realms/fitwiz-oauth2
+          jwk-set-uri: http://localhost:8181/realms/fitwiz-oauth2/protocol/openid-connect/certs
   mongodb:
     uri: mongodb://localhost:27017/fitwizrecommendations
+    auto-index-creation: true
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
 
 server:
+  address: 127.0.0.1
   port: 8083
 
 eureka:
   instance:
-    prefer-ip-address: true
+    hostname: localhost
+    prefer-ip-address: false
   client:
     serviceUrl:
       defaultZone: http://localhost:8761/eureka/
@@ -20,7 +32,7 @@ eureka:
 activity:
   rabbitmq:
     exchange: fitness.exchange
-    queue: activity.queue
+    queue: activity.queue.v2
     routing-key: activity.tracking
 
 gemini:

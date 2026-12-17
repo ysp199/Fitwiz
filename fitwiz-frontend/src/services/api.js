@@ -6,11 +6,15 @@ const api = axios.create({
     baseURL:API_URL
 });
 
-api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
+let accessToken = null;
 
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+export const setAccessToken = (token) => {
+    accessToken = token || null;
+};
+
+api.interceptors.request.use((config) => {
+    if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`;
     }
 
     return config;
@@ -20,3 +24,4 @@ export const getActivities = () => api.get('/activities');
 export const addActivity = (activity) => api.post('/activities', activity);
 export const getActivity = (id) => api.get(`/activities/${id}`);
 export const getActivityRecommendation = (id) => api.get(`/recommendations/activity/${id}`);
+export const retryActivityRecommendation = (id) => api.post(`/recommendations/activity/${id}/retry`);

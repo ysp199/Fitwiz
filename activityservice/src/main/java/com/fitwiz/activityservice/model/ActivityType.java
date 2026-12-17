@@ -7,7 +7,7 @@ public enum ActivityType {
     SWIMMING,
     WEIGHT_TRAINING,
     YOGA,
-    HIT,
+    HIIT,
     CARDIO,
     STRETCHING,
     OTHER

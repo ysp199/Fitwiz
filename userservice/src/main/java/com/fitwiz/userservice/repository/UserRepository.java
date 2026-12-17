@@ -11,5 +11,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByKeycloakId(String keycloakId);
 
+    boolean existsById(Long id);
+
     Optional<User> findByEmailIgnoreCase(String email);
 }

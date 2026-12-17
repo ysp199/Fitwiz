@@ -21,11 +21,12 @@ public class ActivityMessageListener {
         this.recommendationRepository = recommendationRepository;
     }
 
-    @RabbitListener(queues = "activity.queue")
+    @RabbitListener(queues = "${activity.rabbitmq.queue}")
     public void processActivity(Activity activity){
         log.info("Received activity for processing: {}", activity.getId());
-//        log.info("Generated Recommendation: {}", activityAIService.generateRecommendation(activity));
         Recommendation recommendation = activityAIService.generateRecommendation(activity);
+        recommendationRepository.findByActivityId(activity.getId())
+                .ifPresent(existing -> recommendation.setId(existing.getId()));
         recommendationRepository.save(recommendation);
     }
 }

@@ -9,6 +9,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -44,5 +46,15 @@ public class UserSyncController {
         }
 
         return ResponseEntity.ok(userService.register(requestDto));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponseDto> currentUser(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(userService.getUserProfileByKeycloakId(jwt.getSubject()));
+    }
+
+    @GetMapping("/{userId}/validate")
+    public ResponseEntity<Boolean> validateUser(@PathVariable Long userId) {
+        return ResponseEntity.ok(userService.validateUser(userId));
     }
 }

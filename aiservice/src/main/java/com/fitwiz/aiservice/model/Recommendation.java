@@ -8,6 +8,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.Indexed;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class Recommendation {
 
     @Id
     private String id;
+    @Indexed(unique = true)
     private String activityId;
     private Long userId;
     private String activityType;
@@ -27,6 +29,7 @@ public class Recommendation {
     private List<String> improvements;
     private List<String> suggestions;
     private List<String> safety;
+    private AnalysisStatus status;
 
     @CreatedDate
     private LocalDateTime createdAt;

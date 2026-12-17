@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router';
 import { getActivities } from '../services/api';
 
-const ActivityList = () => {
+const ActivityList = ({ refreshKey }) => {
 
     const [activities, setActivities] = useState([]);
     const navigate = useNavigate();
@@ -19,11 +19,11 @@ const ActivityList = () => {
 
     useEffect(() =>{
         fetchActivities();
-    }, []);
+    }, [refreshKey]);
     return (
         <Grid container spacing={2}>
             {activities.map((activity) => (
-                <Grid container spacing={{ xs: 2, md: 3 }} columns={{ xs: 4, sm: 8, md: 12 }}>
+                <Grid key={activity.id} size={{ xs: 12, sm: 6, md: 4 }}>
                     <Card sx={{cursor: 'pointer'}}
                     onClick= {() => navigate(`/activities/${activity.id}`)}>
                         <CardContent>

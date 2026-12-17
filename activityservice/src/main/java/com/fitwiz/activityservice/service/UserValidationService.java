@@ -1,5 +1,6 @@
 package com.fitwiz.activityservice.service;
 
+import com.fitwiz.activityservice.dto.InternalUserDto;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -11,13 +12,16 @@ public class UserValidationService {
         this.userServiceWebClient = userServiceWebClient;
     }
 
-    public boolean validateUser(Long userId){
-        Boolean valid = userServiceWebClient.get()
-                .uri("/api/users/{userId}/validate", userId)
+    public Long getAuthenticatedUserId(String accessToken){
+        InternalUserDto user = userServiceWebClient.get()
+                .uri("/internal/users/me")
+                .headers(headers -> headers.setBearerAuth(accessToken))
                 .retrieve()
-                .bodyToMono(Boolean.class)
+                .bodyToMono(InternalUserDto.class)
                 .block();
-
-        return Boolean.TRUE.equals(valid);
+        if (user == null || user.getId() == null) {
+            throw new IllegalStateException("User Service returned no local user ID");
+        }
+        return user.getId();
     }
 }

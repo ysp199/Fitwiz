@@ -12,4 +12,6 @@ public interface RecommendationRepository extends MongoRepository<Recommendation
     List<Recommendation> findByUserId(Long userId);
 
     Optional<Recommendation> findByActivityId(String activityId);
+
+    Optional<Recommendation> findByActivityIdAndUserId(String activityId, Long userId);
 }

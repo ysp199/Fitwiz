@@ -39,10 +39,12 @@ public class GeminiService {
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(String.class)
+                .timeout(Duration.ofSeconds(45))
                 .retryWhen(Retry.backoff(2, Duration.ofSeconds(1))
-                        .maxBackoff(Duration.ofSeconds(4))
+                        .maxBackoff(Duration.ofSeconds(8))
                         .filter(error -> error instanceof WebClientResponseException responseException
-                                && responseException.getStatusCode().value() == 503))
+                                && (responseException.getStatusCode().value() == 429
+                                || responseException.getStatusCode().value() == 503)))
                 .block();
 
         return response;

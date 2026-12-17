@@ -4,9 +4,11 @@ import com.fitwiz.activityservice.dto.ActivityRequestDto;
 import com.fitwiz.activityservice.dto.ActivityResponseDto;
 import com.fitwiz.activityservice.service.ActivityService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
-import java.lang.module.ResolutionException;
 import java.util.List;
 
 @RestController
@@ -21,20 +23,20 @@ public class ActivityController {
 
     @PostMapping
     public ResponseEntity<ActivityResponseDto> trackActivity(
-            @RequestHeader("X-User-ID") Long userId,
-            @RequestBody ActivityRequestDto activityRequestDto){
-        // The Gateway supplies this from the authenticated user's local profile.
-        activityRequestDto.setUserId(userId);
-        return ResponseEntity.ok(activityService.trackActivity(activityRequestDto));
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody ActivityRequestDto activityRequestDto){
+        return ResponseEntity.ok(activityService.trackActivity(activityRequestDto, jwt.getTokenValue()));
     }
 
     @GetMapping
-    public ResponseEntity<List<ActivityResponseDto>> getUserActivities(@RequestHeader("X-User-ID") Long userId){
-        return ResponseEntity.ok(activityService.getUserActivities(userId));
+    public ResponseEntity<List<ActivityResponseDto>> getUserActivities(@AuthenticationPrincipal Jwt jwt){
+        return ResponseEntity.ok(activityService.getUserActivities(jwt.getTokenValue()));
     }
 
     @GetMapping("/{activityId}")
-    public ResponseEntity<ActivityResponseDto> getActivity(@PathVariable String activityId){
-        return ResponseEntity.ok(activityService.getActivityById(activityId));
+    public ResponseEntity<ActivityResponseDto> getActivity(
+            @PathVariable String activityId,
+            @AuthenticationPrincipal Jwt jwt){
+        return ResponseEntity.ok(activityService.getActivityById(activityId, jwt.getTokenValue()));
     }
 }

@@ -1,6 +1,8 @@
 spring:
   application:
     name: user-service
+server:
+  address: 127.0.0.1
   config:
     import: optional:configserver:http://localhost:8888
 

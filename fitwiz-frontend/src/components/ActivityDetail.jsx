@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { getActivity, getActivityRecommendation } from '../services/api';
-import { Box, Card, CardContent, Divider, Typography } from '@mui/material';
+import { getActivity, getActivityRecommendation, retryActivityRecommendation } from '../services/api';
+import { Box, Button, Card, CardContent, Divider, Typography } from '@mui/material';
 
 const ActivityDetail = () => {
     const {id} = useParams();
@@ -10,6 +10,8 @@ const ActivityDetail = () => {
     const [loading, setLoading] = useState(true);
     const [activityError, setActivityError] = useState(null);
     const [recommendationLoading, setRecommendationLoading] = useState(true);
+    const [retrying, setRetrying] = useState(false);
+    const [recommendationPollKey, setRecommendationPollKey] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -30,15 +32,26 @@ const ActivityDetail = () => {
             }
         };
 
-        const fetchRecommendation = async () => {
+        let retryTimer;
+        const fetchRecommendation = async (attempt = 0) => {
             setRecommendationLoading(true);
             try {
                 const response = await getActivityRecommendation(id);
-                if (!cancelled) setRecommendation(response.data);
+                if (!cancelled) {
+                    setRecommendation(response.data);
+                    if (response.data.status === 'PENDING' && attempt < 40) {
+                        retryTimer = window.setTimeout(() => fetchRecommendation(attempt + 1), 2000);
+                    }
+                }
             } catch (error) {
-                // Recommendations are created asynchronously, so the activity can still display.
-                if (!cancelled) setRecommendation(null);
-                console.error(error);
+                if (!cancelled) {
+                    setRecommendation(null);
+                    if (error.response?.status === 404 && attempt < 40) {
+                        retryTimer = window.setTimeout(() => fetchRecommendation(attempt + 1), 2000);
+                    } else {
+                        console.error(error);
+                    }
+                }
             } finally {
                 if (!cancelled) setRecommendationLoading(false);
             }
@@ -46,8 +59,11 @@ const ActivityDetail = () => {
 
         fetchActivity();
         fetchRecommendation();
-        return () => { cancelled = true; };
-    }, [id]);
+        return () => {
+            cancelled = true;
+            window.clearTimeout(retryTimer);
+        };
+    }, [id, recommendationPollKey]);
 
     if (loading) {
         return <Typography>Loading...</Typography>
@@ -72,6 +88,24 @@ const ActivityDetail = () => {
                 <Card>
                     <CardContent>
                         <Typography variant="h5" gutterBottom>AI Recommendation</Typography>
+                        {recommendation.status === 'FAILED' && (
+                            <>
+                                <Typography color="error" paragraph>Analysis failed. You can retry it.</Typography>
+                                <Button disabled={retrying} onClick={async () => {
+                                    setRetrying(true);
+                                    try {
+                                        const response = await retryActivityRecommendation(id);
+                                        setRecommendation(response.data);
+                                        setRecommendationPollKey((value) => value + 1);
+                                    } catch (error) {
+                                        console.error(error);
+                                    } finally {
+                                        setRetrying(false);
+                                    }
+                                }}>{retrying ? 'Retrying…' : 'Retry analysis'}</Button>
+                            </>
+                        )}
+                        {recommendation.status === 'PENDING' && <Typography>Analysis is queued…</Typography>}
                         <Typography variant="h6">Analysis</Typography>
                         <Typography paragraph>{recommendation.recommendations}</Typography>
 

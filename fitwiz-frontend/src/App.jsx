@@ -1,31 +1,31 @@
 import { Box, Button } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
-import { AuthContext, useAuthContext } from "react-oauth2-code-pkce";
-import { useDispatch } from "react-redux";
-import { BrowserRouter as Router, Navigate, Route, Routes, useLocation  } from "react-router";
-import { setCredentials } from "./store/authSlice";
+import { AuthContext } from "react-oauth2-code-pkce";
+import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router";
+import { setAccessToken } from "./services/api";
 import ActivityForm from "./components/ActivityForm";
 import ActivityList from "./components/ActivityList";
 import ActivityDetail from "./components/ActivityDetail";
 
 const ActivitiesPage = () => {
+  const [refreshKey, setRefreshKey] = useState(0);
   return(<Box component="section" sx ={{ p:2, border: '1px dashed grey'}}>
-    <ActivityForm onActivityAdded = {() => window.location.reload()} />
-    <ActivityList />
+    <ActivityForm onActivityAdded = {() => setRefreshKey((value) => value + 1)} />
+    <ActivityList refreshKey={refreshKey} />
   </Box>)
 }
 
 function App() {
-  const { token, tokenData, logIn, logOut, isAuthenticated } = useContext(AuthContext);
-  const dispatch = useDispatch();
-  const [authReady, setAuthReady] = useState(false);
+  const { token, logIn, logOut } = useContext(AuthContext);
+  // Set this synchronously so child effects never make their first request without the token.
+  setAccessToken(token);
 
   useEffect(() => {
-    if (token){
-      dispatch(setCredentials({token, user: tokenData}));
-      setAuthReady(true);
-    }
-  }, [token, tokenData, dispatch]);
+    // Clear credentials persisted by the previous localStorage based implementation.
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('userId');
+  }, []);
 
   return (
     <Router>
@@ -41,6 +41,9 @@ function App() {
                 // </div>
 
                 <Box component="section" sx={{ p: 2, border: '1px dashed grey'}}>
+                    <Button variant="contained" color="secondary" onClick={logOut}>
+                    Logout
+                  </Button>
                   <Routes>
                     <Route path="/activities" element={<ActivitiesPage />}/>
                     <Route path="activities/:id" element={<ActivityDetail />}/>

@@ -15,6 +15,7 @@ public class ActivityToActivityResponseDtoMapper {
         responseDto.setDuration(activity.getDuration());
         responseDto.setCaloriesBurned(activity.getCaloriesBurned());
         responseDto.setStartTime(activity.getStartTime());
+        responseDto.setAnalysisStatus(activity.getAnalysisStatus());
         responseDto.setAdditionalMetrics(activity.getAdditionalMetrics());
         responseDto.setCreatedAt(activity.getCreatedAt());
         responseDto.setUpdatedAt(activity.getUpdatedAt());
